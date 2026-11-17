@@ -1,0 +1,22 @@
+# Test site: deployed from the main branch. Runs inside the guest machine.
+name: forgeline-e0s11-test-site
+services:
+  reports:
+    container_name: forgeline-e0s11-test-site-reports
+    build:
+      context: ..
+      args:
+        GIT_SHA: ${GIT_SHA:?set GIT_SHA to the deployed commit}
+    environment:
+      GIT_SHA: ${GIT_SHA}
+      SENTRY_DSN: ${SENTRY_DSN:-}
+      SENTRY_ENVIRONMENT: test_site
+      SITE_LABEL: Test site
+      ENABLE_BOOM: "1"
+    ports:
+      - "127.0.0.1:${TEST_SITE_PORT:-18081}:8000"
+    networks: [forgeline-e0s11-test-site]
+    restart: unless-stopped
+networks:
+  forgeline-e0s11-test-site:
+    name: forgeline-e0s11-test-site

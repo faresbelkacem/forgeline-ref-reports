@@ -1,0 +1,20 @@
+name: deploy-production
+on:
+  push:
+    tags: ["forgeline-release-*"]
+permissions:
+  contents: read
+  deployments: write
+jobs:
+  deploy:
+    runs-on: [self-hosted, forgeline-guest]
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - name: Deploy demonstration production
+        env:
+          GIT_SHA: ${{ github.sha }}
+          SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
+        run: docker compose -f deploy/compose.production.yml up -d --build

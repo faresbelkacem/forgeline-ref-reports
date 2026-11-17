@@ -1,0 +1,21 @@
+# Demonstration production (R20): clearly labelled, separate network and port.
+name: forgeline-e0s11-production
+services:
+  reports:
+    container_name: forgeline-e0s11-production-reports
+    build:
+      context: ..
+      args:
+        GIT_SHA: ${GIT_SHA:?set GIT_SHA to the released commit}
+    environment:
+      GIT_SHA: ${GIT_SHA}
+      SENTRY_DSN: ${SENTRY_DSN:-}
+      SENTRY_ENVIRONMENT: production
+      SITE_LABEL: Demonstration production, not real customers
+    ports:
+      - "127.0.0.1:${PRODUCTION_PORT:-18082}:8000"
+    networks: [forgeline-e0s11-production]
+    restart: unless-stopped
+networks:
+  forgeline-e0s11-production:
+    name: forgeline-e0s11-production
