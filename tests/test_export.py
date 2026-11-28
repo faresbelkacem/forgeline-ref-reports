@@ -20,6 +20,15 @@ def test_export_too_large():
         export.build_csv(export.MAX_ROWS + 1)
 
 
+def test_export_too_large_message(monkeypatch):
+    monkeypatch.setenv("REPORTS_ROW_COUNT", str(export.MAX_ROWS + 1))
+    r = create_app().test_client().get("/export.csv")
+    assert r.status_code == 413
+    assert "500,000" in r.text
+    assert "500000" not in r.text
+    assert "gives up above" in r.text
+
+
 def test_export_endpoint(monkeypatch):
     monkeypatch.setenv("REPORTS_ROW_COUNT", "10")
     r = create_app().test_client().get("/export.csv")

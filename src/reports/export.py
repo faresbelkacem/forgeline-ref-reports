@@ -8,6 +8,8 @@ up. A later request can replace it with a streamed export.
 import csv
 import io
 
+import humanize
+
 from .data import FIELDS, iter_reports
 
 MAX_ROWS = 500_000
@@ -19,7 +21,9 @@ class ExportTooLarge(Exception):
 
 def build_csv(count: int) -> str:
     if count > MAX_ROWS:
-        raise ExportTooLarge(f"Spreadsheet export gives up above {MAX_ROWS} rows")
+        raise ExportTooLarge(
+            f"Spreadsheet export gives up above {humanize.intcomma(MAX_ROWS)} rows"
+        )
     rows = list(iter_reports(count))
     buf = io.StringIO()
     writer = csv.DictWriter(buf, fieldnames=FIELDS)

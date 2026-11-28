@@ -6,6 +6,7 @@ requires-python = ">=3.13,<3.14"
 dependencies = [
     "flask>=3.1,<4",
     "gunicorn>=23,<24",
+    "humanize>=4.17.0",
     "sentry-sdk[flask]>=2.20,<3",
 ]
 
