@@ -1,5 +1,6 @@
 import csv
 import io
+import re
 
 import pytest
 
@@ -61,6 +62,14 @@ def test_export_name_is_cleaned(monkeypatch):
         "/export.csv", query_string={"name": "  Q1 Sales: Café & Co!!  "}
     )
     assert _filename(r) == "q1-sales-cafe-co.csv"
+
+
+def test_export_name_has_only_safe_characters(monkeypatch):
+    monkeypatch.setenv("REPORTS_ROW_COUNT", "10")
+    client = create_app().test_client()
+    for typed in ["Q1 Sales", "  Q1 SALES: Café & Co!!  ", "naïve café 2024", "Straße/Test"]:
+        name = _filename(client.get("/export.csv", query_string={"name": typed}))
+        assert re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*\.csv", name)
 
 
 def test_export_empty_name_keeps_default(monkeypatch):
