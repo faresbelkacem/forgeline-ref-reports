@@ -8,13 +8,23 @@ up. A later request can replace it with a streamed export.
 import csv
 import io
 
+from slugify import slugify
+
 from .data import FIELDS, iter_reports
 
 MAX_ROWS = 500_000
+DEFAULT_FILENAME = "reports.csv"
 
 
 class ExportTooLarge(Exception):
     pass
+
+
+def export_filename(name: str | None) -> str:
+    stem = slugify(name or "")
+    if not stem:
+        return DEFAULT_FILENAME
+    return f"{stem}.csv"
 
 
 def build_csv(count: int) -> str:
