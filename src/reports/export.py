@@ -19,7 +19,7 @@ class ExportTooLarge(Exception):
 
 def build_csv(count: int) -> str:
     if count > MAX_ROWS:
-        raise ExportTooLarge(f"This report has {count:,} rows; the limit is {MAX_ROWS:,} rows.")
+        raise ExportTooLarge(f"Spreadsheet export gives up above {MAX_ROWS:,} rows")
     rows = list(iter_reports(count))
     buf = io.StringIO()
     writer = csv.DictWriter(buf, fieldnames=FIELDS)

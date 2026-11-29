@@ -18,14 +18,15 @@ def test_export_200000_rows():
 def test_export_too_large():
     with pytest.raises(export.ExportTooLarge) as excinfo:
         export.build_csv(export.MAX_ROWS + 1)
-    assert str(excinfo.value) == "This report has 500,001 rows; the limit is 500,000 rows."
+    assert "500,000" in str(excinfo.value)
+    assert "500000" not in str(excinfo.value)
 
 
 def test_export_endpoint_too_large(monkeypatch):
     monkeypatch.setenv("REPORTS_ROW_COUNT", str(export.MAX_ROWS + 1))
     r = create_app().test_client().get("/export.csv")
     assert r.status_code == 413
-    assert r.text == "This report has 500,001 rows; the limit is 500,000 rows."
+    assert "500,000" in r.text
 
 
 def test_export_endpoint(monkeypatch):
